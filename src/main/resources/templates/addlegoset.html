@@ -1,116 +1,191 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title th:text="#{addlegoset.title}">LegoVault - Add LEGO Set</title>
-  <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta charset="UTF-8">
+    <title th:text="#{addlegoset.title}">LegoVault - Add LEGO Set</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <script defer th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
 </head>
 
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
+<header th:replace="~{fragments :: nav('addlegoset')}"></header>
 
-<main>
-  <h1 th:text="#{addlegoset.heading}">Add a LEGO Set</h1>
+<main class="container mt-4">
+    <h1 th:text="#{addlegoset.heading}">Add a LEGO Set</h1>
 
-  <form th:action="@{/legosets/add}"
-        th:object="${legoSetForm}"
-        method="post">
+    <form class="row g-3"
+          th:action="@{/legosets/add}"
+          th:object="${legoSetForm}"
+          method="post">
 
-    <p>
-      <label for="name" th:text="#{legoset.name}">Name</label>
+        <fieldset class="col-12">
+            <label for="name"
+                   class="form-label"
+                   th:text="#{legoset.name}">Name</label>
 
-      <input id="name"
-             type="text"
-             th:field="*{name}"
-             required>
-    </p>
+            <input id="name"
+                   class="form-control"
+                   type="text"
+                   th:field="*{name}"
+                   th:errorclass="is-invalid"
+                   required>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('name')}"
+               th:errors="*{name}">Name error</p>
+        </fieldset>
 
-    <p>
-      <label for="pieceCount" th:text="#{legoset.pieceCount}">Number of pieces</label>
+        <fieldset class="col-md-6">
+            <label for="pieceCount"
+                   class="form-label"
+                   th:text="#{legoset.pieceCount}">Number of pieces</label>
 
-      <input id="pieceCount"
-             type="number"
-             min="1"
-             step="1"
-             th:field="*{pieceCount}"
-             required>
-    </p>
+            <input id="pieceCount"
+                   class="form-control"
+                   type="number"
+                   min="1"
+                   step="1"
+                   th:field="*{pieceCount}"
+                   th:errorclass="is-invalid"
+                   required>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('pieceCount')}"
+               th:errors="*{pieceCount}">Piece count error</p>
+        </fieldset>
 
-    <p>
-      <label for="price" th:text="#{legoset.price}">Price (EUR)</label>
+        <fieldset class="col-md-6">
+            <label for="price"
+                   class="form-label"
+                   th:text="#{legoset.price}">Price (EUR)</label>
 
-      <input id="price"
-             type="number"
-             min="0"
-             step="0.01"
-             th:field="*{price}"
-             required>
-    </p>
+            <span class="input-group">
+                <span class="input-group-text">€</span>
 
-    <p>
-      <label for="releaseDate" th:text="#{legoset.releaseDate}">Release date</label>
+                <input id="price"
+                       class="form-control"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       th:field="*{price}"
+                       th:errorclass="is-invalid"
+                       required>
+            </span>
+            <p class="invalid-feedback d-block"
+               th:if="${#fields.hasErrors('price')}"
+               th:errors="*{price}">Price error</p>
+        </fieldset>
 
-      <input id="releaseDate"
-             type="date"
-             th:field="*{releaseDate}"
-             required>
-    </p>
+        <fieldset class="col-md-6">
+            <label for="releaseDate"
+                   class="form-label"
+                   th:text="#{legoset.releaseDate}">Release date</label>
 
-    <p>
-      <label for="difficulty" th:text="#{legoset.difficulty}">Difficulty</label>
+            <input id="releaseDate"
+                   class="form-control"
+                   type="date"
+                   th:field="*{releaseDate}"
+                   th:errorclass="is-invalid"
+                   required>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('releaseDate')}"
+               th:errors="*{releaseDate}">Release date error</p>
+        </fieldset>
 
-      <select id="difficulty"
-              th:field="*{difficulty}"
-              required>
+        <fieldset class="col-md-6">
+            <label for="difficulty"
+                   class="form-label"
+                   th:text="#{legoset.difficulty}">Difficulty</label>
 
-        <option value="" th:text="#{addlegoset.selectDifficulty}">-- Select a difficulty --</option>
+            <select id="difficulty"
+                    class="form-select"
+                    th:field="*{difficulty}"
+                    th:errorclass="is-invalid"
+                    required>
 
-        <option th:each="difficultyOption : ${difficulties}"
-                th:value="${difficultyOption}"
-                th:text="${difficultyOption}">
-          EASY
-        </option>
-      </select>
-    </p>
+                <option value=""
+                        th:text="#{addlegoset.selectDifficulty}">-- Select a difficulty --
+                </option>
 
-    <p>
-      <input id="retired"
-             type="checkbox"
-             th:field="*{retired}">
+                <option th:each="difficultyOption : ${difficulties}"
+                        th:value="${difficultyOption}"
+                        th:text="#{${'difficulty.' + difficultyOption}}">
+                    EASY
+                </option>
+            </select>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('difficulty')}"
+               th:errors="*{difficulty}">Difficulty error</p>
+        </fieldset>
 
-      <label for="retired" th:text="#{legoset.retired}">Retired</label>
-    </p>
+        <fieldset class="col-12">
+            <label for="imageUrl"
+                   class="form-label"
+                   th:text="#{legoset.imageUrl}">Image URL</label>
 
-    <p>
-      <label for="imageUrl" th:text="#{legoset.imageUrl}">Image URL</label>
+            <input id="imageUrl"
+                   class="form-control"
+                   type="url"
+                   th:field="*{imageUrl}"
+                   th:errorclass="is-invalid"
+                   required>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('imageUrl')}"
+               th:errors="*{imageUrl}">Image URL error</p>
+        </fieldset>
 
-      <input id="imageUrl"
-             type="url"
-             th:field="*{imageUrl}"
-             required>
-    </p>
+        <fieldset class="col-12">
+            <label for="pieceName"
+                   class="form-label"
+                   th:text="#{legoset.piece}">Contains LEGO piece</label>
 
-    <p>
-      <label for="pieceName" th:text="#{legoset.piece}">Contains LEGO piece</label>
+            <select id="pieceName"
+                    class="form-select"
+                    th:field="*{pieceName}"
+                    th:errorclass="is-invalid"
+                    required>
 
-      <select id="pieceName"
-              th:field="*{pieceName}"
-              required>
+                <option value=""
+                        th:text="#{addlegoset.selectPiece}">-- Select a LEGO piece --
+                </option>
 
-        <option value="" th:text="#{addlegoset.selectPiece}">-- Select a LEGO piece --</option>
+                <option th:each="piece : ${legoPieces}"
+                        th:value="${piece.name}"
+                        th:text="${piece.name + ' (' + piece.color + ')'}">
+                    2x4 Brick (Red)
+                </option>
+            </select>
+            <p class="invalid-feedback"
+               th:if="${#fields.hasErrors('pieceName')}"
+               th:errors="*{pieceName}">LEGO piece error</p>
+        </fieldset>
 
-        <option th:each="piece : ${legoPieces}"
-                th:value="${piece.name}"
-                th:text="${piece.name + ' (' + piece.color + ')'}">
-          2x4 Brick (Red)
-        </option>
-      </select>
-    </p>
+        <fieldset class="col-12">
+            <p class="form-check mb-0">
+                <input id="retired"
+                       class="form-check-input"
+                       type="checkbox"
+                       th:field="*{retired}">
 
-    <button type="submit" th:text="#{addlegoset.submit}">Add LEGO Set</button>
+                <label for="retired"
+                       class="form-check-label"
+                       th:text="#{legoset.retired}">Retired</label>
+            </p>
+        </fieldset>
 
-    <a th:href="@{/legosets}" th:text="#{common.cancel}">Cancel</a>
-  </form>
+        <fieldset class="col-12">
+            <button type="submit"
+                    class="btn btn-warning"
+                    th:text="#{addlegoset.submit}">Add LEGO Set
+            </button>
+
+            <a class="btn btn-outline-dark"
+               th:href="@{/legosets}"
+               th:text="#{common.cancel}">Cancel</a>
+        </fieldset>
+    </form>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>

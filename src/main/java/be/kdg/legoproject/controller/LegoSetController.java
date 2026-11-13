@@ -5,18 +5,19 @@ import be.kdg.legoproject.domain.LegoPiece;
 import be.kdg.legoproject.domain.LegoSet;
 import be.kdg.legoproject.service.LegoPieceService;
 import be.kdg.legoproject.service.LegoSetService;
-import be.kdg.legoproject.web.LegoSetForm;
+import be.kdg.legoproject.session.SessionHistory;
+import be.kdg.legoproject.web.LegoSetViewModel;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/legosets")
@@ -28,12 +29,17 @@ public class LegoSetController {
     private final LegoSetService legoSetService;
     private final LegoPieceService legoPieceService;
 
+    private final SessionHistory sessionHistory;
+
     public LegoSetController(
             LegoSetService legoSetService,
-            LegoPieceService legoPieceService
+            LegoPieceService legoPieceService,
+            SessionHistory sessionHistory
     ) {
         this.legoSetService = legoSetService;
         this.legoPieceService = legoPieceService;
+        this.sessionHistory = sessionHistory;
+
     }
 
     // Dropdown values for the add form, available before every request.
@@ -52,6 +58,7 @@ public class LegoSetController {
     @GetMapping
     public String showLegoSets(Model model) {
         log.debug("GET /legosets called");
+        sessionHistory.addVisit("/legosets");
 
         model.addAttribute(
                 "legoSets",
@@ -71,6 +78,7 @@ public class LegoSetController {
                 "GET /legosets/search called with minPieces={}",
                 minPieces
         );
+        sessionHistory.addVisit("/legosets/search?minPieces=" + minPieces);
 
         model.addAttribute(
                 "legoSets",
@@ -83,14 +91,40 @@ public class LegoSetController {
         return "legosets";
     }
 
+    // GET /legosets/{id} - show all details of one LEGO set
+    @GetMapping("/{id}")
+    public String showLegoSetDetails(@PathVariable UUID id, Model model
+    ) {
+        log.debug(
+                "GET /legosets/{} called",
+                id
+        );
+        sessionHistory.addVisit("/legosets/" + id);
+
+        Optional<LegoSet> legoSet = legoSetService.getLegoSetById(id);
+        if (legoSet.isEmpty()
+        ) {
+            log.warn("LEGO set with id {} not found; redirecting to /legosets",
+                    id
+            );
+            return "redirect:/legosets";
+        }
+
+        model.addAttribute("legoSet",
+                legoSet.get()
+        );
+        return "legosetdetails";
+    }
+
     // GET /legosets/add - show an empty form
     @GetMapping("/add")
     public String showAddLegoSetForm(Model model) {
         log.debug("GET /legosets/add called");
+        sessionHistory.addVisit("/legosets/add");
 
         model.addAttribute(
                 "legoSetForm",
-                new LegoSetForm()
+                new LegoSetViewModel()
         );
 
         return "addlegoset";
@@ -99,30 +133,38 @@ public class LegoSetController {
     // POST /legosets/add - save the set, link the chosen piece, then redirect (PRG)
     @PostMapping("/add")
     public String processAddLegoSet(
-            @ModelAttribute("legoSetForm") LegoSetForm legoSetForm
+            @Valid @ModelAttribute("legoSetForm") LegoSetViewModel legoSetViewModel,
+            BindingResult errors
     ) {
+        if (errors.hasErrors()) {
+            errors.getAllErrors()
+                    .forEach(error -> log.warn("Validation error: {}", error)
+                    );
+            return "addlegoset";
+        }
         log.debug(
                 "POST /legosets/add called with name='{}', pieceName='{}'",
-                legoSetForm.getName(),
-                legoSetForm.getPieceName()
+                legoSetViewModel.getName(),
+                legoSetViewModel.getPieceName()
         );
 
         // Convert the form (user input) into a real domain object.
         LegoSet legoSet = new LegoSet(
-                legoSetForm.getName(),
-                legoSetForm.getPieceCount(),
-                legoSetForm.getPrice(),
-                legoSetForm.getReleaseDate(),
-                legoSetForm.getDifficulty(),
-                legoSetForm.isRetired(),
-                legoSetForm.getImageUrl()
+                legoSetViewModel.getName(),
+                legoSetViewModel.getPieceCount(),
+                legoSetViewModel.getPrice(),
+                legoSetViewModel.getReleaseDate(),
+                legoSetViewModel.getDifficulty(),
+                legoSetViewModel.isRetired(),
+                legoSetViewModel.getImageUrl()
         );
 
-        legoSetService.addLegoSet(legoSet, legoSetForm.getPieceName());
+        legoSetService.addLegoSet(legoSet, legoSetViewModel.getPieceName()
+        );
 
         log.info(
                 "LEGO set '{}' added successfully; redirecting to /legosets",
-                legoSetForm.getName()
+                legoSetViewModel.getName()
         );
 
         return "redirect:/legosets";
