@@ -25,10 +25,14 @@ See [DATA.md](DATA.md) for example data.
 | Page | URL | What it does |
 |---|---|---|
 | LEGO Sets | `/legosets` | Sets as responsive Bootstrap cards (1/2/4 columns); filter on minimum number of pieces |
-| LEGO Set details | `/legosets/{id}` | All details of one set, its theme and its pieces |
-| LEGO Pieces | `/legopieces` | Table of pieces; optional filters on name and material |
-| Add LEGO Set | `/legosets/add` | Form to add a set, linked to an existing piece |
+| LEGO Set details | `/legosets/{id}` | All details of one set, its theme (link) and its pieces (links); delete button |
+| LEGO Pieces | `/legopieces` | Table of pieces (names link to details); optional filters on name and material; delete icon per row |
+| LEGO Piece details | `/legopieces/{id}` | Details of one piece and the sets it is used in (links) |
+| Themes | `/themes` | Table of all themes |
+| Theme details | `/themes/{id}` | Details of one theme and a table of its LEGO sets (links) |
+| Add LEGO Set | `/legosets/add` | Form to add a set, linked to one or more existing pieces (checkboxes) |
 | Add LEGO Piece | `/legopieces/add` | Form to add a piece |
+| History | `/history` | Pages visited in this browser session |
 
 - Navbar and footer are Thymeleaf fragments
 - Styling with Bootstrap and Bootstrap Icons (loaded via WebJars)
