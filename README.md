@@ -42,7 +42,16 @@ See [DATA.md](DATA.md) for example data.
 
 ## Requirements
 - Java 25 (Gradle's toolchain setting selects it)
-- No database needed yet: data is stored in memory and seeded at startup by `DataFactory`
+- No database installation needed: the `jdbc` profile uses an in-memory H2 database
+
+## Profiles
+| Profile | Repositories | Data |
+|---|---|---|
+| `collections` (default) | `InMemory...Repository` (Java lists) | seeded at startup by `DataFactory` |
+| `jdbc` | `Jdbc...Repository` (Spring `JdbcClient`) | H2 in-memory database `legodb`, created from `schema.sql` and filled from `data.sql` |
+
+The active profile is set in `application.properties` (`spring.profiles.active=collections`).
+In-memory means that data added in the app is lost when the app stops.
 
 ## How to run
 
@@ -61,5 +70,16 @@ Then open http://localhost:8080/legosets
 ```
 
 The web application also runs in this mode.
+
+**With the database (jdbc profile):**
+
+```
+./gradlew bootRun --args='--spring.profiles.active=jdbc'
+```
+
+In IntelliJ: Run → Edit Configurations → ConsoleApp → Active profiles: `jdbc`.
+
+**Look inside the database:** http://localhost:8080/h2-console
+(JDBC URL `jdbc:h2:mem:legodb`, user `sa`, empty password)
 
 **Dutch version:** set your browser's preferred language to Dutch and refresh the page.

@@ -3,6 +3,7 @@
 See [WEEKLY.md](WEEKLY.md) for the weekly requirements and progress.
 
 ## Theme
+- id - Integer (primary key)
 - name - String
 - ageRange - String
 - description - String
@@ -18,6 +19,7 @@ See [WEEKLY.md](WEEKLY.md) for the weekly requirements and progress.
 - imageUrl - String (image URL)
 
 ## LegoPiece
+- id - Integer (primary key)
 - name - String
 - color - String
 - material - enum (PLASTIC / RUBBER / METAL)
@@ -25,6 +27,18 @@ See [WEEKLY.md](WEEKLY.md) for the weekly requirements and progress.
 ## Relationships
 - Theme → LegoSet: one-to-many
 - LegoSet ↔ LegoPiece: many-to-many
+
+## Database (jdbc profile)
+H2 in-memory database `legodb`, created by `schema.sql` and filled by `data.sql`.
+
+| Table | Primary key | Foreign key |
+|---|---|---|
+| `themes` | `id` INTEGER (auto-increment) | - |
+| `lego_sets` | `id` UUID | `theme_id` → `themes.id` (nullable: a new set has no theme) |
+| `lego_pieces` | `id` INTEGER (auto-increment) | - |
+
+Enums (`difficulty`, `material`) are stored as text, e.g. `'EXPERT'`.
+The many-to-many LegoSet ↔ LegoPiece (cross table) follows in week 8.
 
 ## Examples
 
