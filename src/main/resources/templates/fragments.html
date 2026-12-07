@@ -51,6 +51,16 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link"
+                       th:href="@{/themes}"
+                       th:classappend="${activePage == 'themes'} ? 'active bg-danger text-white rounded-pill px-3'"
+                       th:aria-current="${activePage == 'themes'} ? 'page'">
+                        <i class="bi bi-collection me-1"
+                           aria-hidden="true"></i>
+                        <span th:text="#{nav.themes}">Themes</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
                        th:href="@{/legosets/add}"
                        th:classappend="${activePage == 'addlegoset'} ? 'active bg-danger text-white rounded-pill px-3'"
                        th:aria-current="${activePage == 'addlegoset'} ? 'page'">
