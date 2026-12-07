@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{legopiecedetails.title}">LegoVault - LEGO Piece Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+    <script defer th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<header th:replace="~{fragments :: nav('legopieces')}"></header>
+
+<main class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-puzzle-fill text-danger me-2" aria-hidden="true"></i>
+        <span th:text="${legoPiece.name}">LEGO piece name</span>
+    </h1>
+
+    <article class="row g-4">
+        <section class="col-md-5">
+            <dl class="row">
+                <dt class="col-sm-5" th:text="#{legopiece.color}">Color</dt>
+                <dd class="col-sm-7" th:text="${legoPiece.color}">Red</dd>
+
+                <dt class="col-sm-5" th:text="#{legopiece.material}">Material</dt>
+                <dd class="col-sm-7" th:switch="${legoPiece.material.name()}">
+                    <span th:case="'PLASTIC'"
+                          class="badge rounded-pill text-bg-primary"
+                          th:text="#{material.PLASTIC}">Plastic</span>
+                    <span th:case="'RUBBER'"
+                          class="badge rounded-pill text-bg-dark"
+                          th:text="#{material.RUBBER}">Rubber</span>
+                    <span th:case="*"
+                          class="badge rounded-pill text-bg-secondary"
+                          th:text="#{material.METAL}">Metal</span>
+                </dd>
+            </dl>
+        </section>
+
+        <section class="col-md-7">
+            <h2 class="h5"
+                th:text="#{legopiecedetails.usedIn}">Used in LEGO sets</h2>
+
+            <p th:if="${#lists.isEmpty(legoPiece.legoSets)}"
+               th:text="#{legopiecedetails.noSets}">This piece is not used in any LEGO set.</p>
+
+            <ul class="list-group mb-4"
+                th:unless="${#lists.isEmpty(legoPiece.legoSets)}">
+                <li class="list-group-item list-group-item-action"
+                    th:each="set : ${legoPiece.legoSets}">
+                    <a class="stretched-link link-dark text-decoration-none"
+                       th:href="@{/legosets/{id}(id=${set.id})}"
+                       th:text="${set.name}">LEGO set</a>
+                </li>
+            </ul>
+
+            <a class="btn btn-dark"
+               th:href="@{/legopieces}">
+                <i class="bi bi-arrow-left-circle-fill"
+                   aria-hidden="true"></i>
+                <span th:text="#{common.back}">Back to overview</span>
+            </a>
+        </section>
+    </article>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -82,7 +82,9 @@
             <tr th:each="piece : ${legoPieces}">
                 <td class="fw-semibold">
                     <i class="bi bi-puzzle-fill text-danger me-2" aria-hidden="true"></i>
-                    <span th:text="${piece.name}">Name</span>
+                    <a class="link-dark"
+                       th:href="@{/legopieces/{id}(id=${piece.id})}"
+                       th:text="${piece.name}">Name</a>
                 </td>
                 <td th:text="${piece.color}">Color</td>
                 <td th:switch="${piece.material.name()}">
