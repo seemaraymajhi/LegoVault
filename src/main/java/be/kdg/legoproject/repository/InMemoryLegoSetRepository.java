@@ -1,15 +1,17 @@
 package be.kdg.legoproject.repository;
 
 import be.kdg.legoproject.domain.LegoSet;
-import org.springframework.stereotype.Repository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 // DATA ACCESS LAYER: in-memory implementation that reads the lists
 // filled by DataFactory.
 @Repository
+@Profile("collections")
 public class InMemoryLegoSetRepository implements LegoSetRepository {
 
     private static final Logger log =
