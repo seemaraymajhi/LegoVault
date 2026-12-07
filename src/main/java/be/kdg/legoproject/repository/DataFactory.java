@@ -5,6 +5,7 @@ import be.kdg.legoproject.domain.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -260,6 +261,14 @@ public class DataFactory {
                 harryPotter,
                 ideas
         ));
+
+        // 7. Give themes and pieces an id (1, 2, 3, ...), like a database would.
+        IntStream.range(0, themes.size())
+                .forEach(i -> themes.get(i).setId(i + 1)
+                );
+        IntStream.range(0, legoPieces.size())
+                .forEach(i -> legoPieces.get(i).setId(i + 1)
+                );
 
         log.debug(
                 "Seeded {} themes, {} LEGO sets and {} LEGO pieces",
