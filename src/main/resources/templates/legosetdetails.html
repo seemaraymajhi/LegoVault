@@ -44,9 +44,13 @@
                 <dd class="col-sm-8" th:text="${legoSet.retired} ? #{common.yes} : #{common.no}">No</dd>
 
                 <dt class="col-sm-4" th:text="#{legoset.theme}">Theme</dt>
-                <dd class="col-sm-8"
-                    th:text="${legoSet.theme != null} ? ${legoSet.theme.name} : #{legosetdetails.noTheme}">
-                    Theme
+                <dd class="col-sm-8">
+                    <a class="link-dark"
+                       th:if="${legoSet.theme != null}"
+                       th:href="@{/themes/{id}(id=${legoSet.theme.id})}"
+                       th:text="${legoSet.theme.name}">Theme</a>
+                    <span th:unless="${legoSet.theme != null}"
+                          th:text="#{legosetdetails.noTheme}">No theme</span>
                 </dd>
             </dl>
 
