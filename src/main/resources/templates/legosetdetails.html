@@ -105,12 +105,23 @@
                 </li>
             </ul>
 
-            <a class="btn btn-dark"
-               th:href="@{/legosets}">
-                <i class="bi bi-arrow-left-circle-fill"
-                   aria-hidden="true"></i>
-                <span th:text="#{common.back}">Back to overview</span>
-            </a>
+            <section class="d-flex gap-2">
+                <a class="btn btn-dark"
+                   th:href="@{/legosets}">
+                    <i class="bi bi-arrow-left-circle-fill"
+                       aria-hidden="true"></i>
+                    <span th:text="#{common.back}">Back to overview</span>
+                </a>
+
+                <form th:action="@{/legosets/{id}/delete(id=${legoSet.id})}"
+                      method="post">
+                    <button type="submit"
+                            class="btn btn-outline-danger">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <span th:text="#{common.delete}">Delete</span>
+                    </button>
+                </form>
+            </section>
         </section>
     </article>
 </main>
