@@ -169,4 +169,13 @@ public class LegoSetController {
 
         return "redirect:/legosets";
     }
+
+    // POST /legosets/{id}/delete - delete the set, then redirect (PRG).
+    // POST, not GET: a link or a search engine must never delete data.
+    @PostMapping("/{id}/delete")
+    public String deleteLegoSet(@PathVariable UUID id) {
+        log.debug("POST /legosets/{}/delete called", id);
+        legoSetService.deleteLegoSet(id);
+        return "redirect:/legosets";
+    }
 }
