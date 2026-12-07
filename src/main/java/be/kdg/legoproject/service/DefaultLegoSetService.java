@@ -56,11 +56,13 @@ public class DefaultLegoSetService implements LegoSetService {
     public Optional<LegoSet> getLegoSetById(UUID id) {
         log.debug("Looking up LEGO set with id {}", id);
 
-        // Stream through all sets and return the first one with this id.
-        return legoSetRepository.getAll()
-                .stream()
-                .filter(legoSet -> legoSet.getId().equals(id))
-                .findFirst();
+        Optional<LegoSet> legoSet = legoSetRepository.findById(id);
+        // Load the related pieces (from the cross table in the jdbc profile).
+        // addLegoPiece uses contains(), so pieces already linked in memory
+        // are not added twice.
+        legoSet.ifPresent(set -> legoPieceRepository.findByLegoSetId(set.getId())
+                .forEach(set::addLegoPiece));
+        return legoSet;
     }
 
     @Override
