@@ -125,6 +125,21 @@ public class JdbcLegoSetRepository implements LegoSetRepository {
                 .list();
     }
 
+    @Override
+    @Transactional
+    public void delete(UUID id) {
+        // @Transactional: both deletes succeed together, or nothing is deleted.
+        // 1. Delete the links first, otherwise the foreign key blocks the delete.
+        int links = jdbcClient.sql("DELETE FROM lego_set_pieces WHERE lego_set_id = :id")
+                .param("id", id)
+                .update();
+        // 2. Delete the set itself.
+        jdbcClient.sql("DELETE FROM lego_sets WHERE id = :id")
+                .param("id", id)
+                .update();
+        log.debug("Deleted LEGO set {} and {} link(s)", id, links);
+    }
+
     // RowMapper: converts one joined row into a LegoSet with its Theme.
     private LegoSet mapRow(ResultSet rs, int rowNum) throws SQLException {
         LegoSet legoSet = new LegoSet(

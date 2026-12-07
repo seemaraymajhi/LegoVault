@@ -65,4 +65,17 @@ public class InMemoryLegoSetRepository implements LegoSetRepository {
                         && legoSet.getTheme().getId().equals(themeId))
                 .toList();
     }
+
+    @Override
+    public void delete(UUID id) {
+        findById(id).ifPresent(legoSet -> {
+            log.debug("Deleting LEGO set '{}' from memory", legoSet.getName());
+            // First remove the links (copy the list: we change it while looping).
+            List.copyOf(legoSet.getLegoPieces()).forEach(legoSet::removeLegoPiece);
+            if (legoSet.getTheme() != null) {
+                legoSet.getTheme().removeLegoSet(legoSet);
+            }
+            DataFactory.legoSets.remove(legoSet);
+        });
+    }
 }
