@@ -1,19 +1,20 @@
 package be.kdg.legoproject.repository;
 
 import be.kdg.legoproject.domain.*;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.annotation.PostConstruct;
-import org.springframework.stereotype.Component;
-
 // DATA ACCESS LAYER: creates and links the sample data once at startup.
 @Component
+@Profile("collections")
 public class DataFactory {
 
     private static final Logger log =
