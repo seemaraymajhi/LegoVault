@@ -62,6 +62,18 @@ public class LegoPiece {
         }
     }
 
+    public void removeLegoSet(LegoSet legoSet) {
+        // Remove both sides of the many-to-many link (see LegoSet.removeLegoPiece).
+        if (legoSets.remove(legoSet)) {
+            log.debug(
+                    "LEGO piece '{}' is no longer used in set '{}'",
+                    name,
+                    legoSet.getName()
+            );
+            legoSet.removeLegoPiece(this);
+        }
+    }
+
     @Override
     public String toString() {
         return name + " (" + color + ", " + material + ")";

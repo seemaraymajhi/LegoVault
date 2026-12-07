@@ -104,6 +104,19 @@ public class LegoSet {
         }
     }
 
+    public void removeLegoPiece(LegoPiece legoPiece) {
+        // Remove both sides of the many-to-many link. remove() returns false
+        // the second time, which stops the two methods calling each other.
+        if (legoPieces.remove(legoPiece)) {
+            log.debug(
+                    "LEGO set '{}' no longer contains piece '{}'",
+                    name,
+                    legoPiece.getName()
+            );
+            legoPiece.removeLegoSet(this);
+        }
+    }
+
     @Override
     public String toString() {
         return name + " [" + pieceCount + " pieces, EUR " + price + ", "
