@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.Optional;
 
 // DATA ACCESS LAYER: in-memory implementation that reads the lists
 // filled by DataFactory.
@@ -35,5 +37,32 @@ public class InMemoryLegoSetRepository implements LegoSetRepository {
                 legoSet.getName()
         );
         DataFactory.legoSets.add(legoSet);
+    }
+
+    @Override
+    public Optional<LegoSet> findById(UUID id) {
+        log.debug("Looking up LEGO set with id {} in memory", id);
+        return DataFactory.legoSets.stream()
+                .filter(legoSet -> legoSet.getId().equals(id))
+                .findFirst();
+    }
+
+    @Override
+    public List<LegoSet> findByLegoPieceId(Integer legoPieceId) {
+        log.debug("Finding LEGO sets with piece {} in memory", legoPieceId);
+        // Keep the sets that contain a piece with this id.
+        return DataFactory.legoSets.stream()
+                .filter(legoSet -> legoSet.getLegoPieces().stream()
+                        .anyMatch(legoPiece -> legoPiece.getId().equals(legoPieceId)))
+                .toList();
+    }
+
+    @Override
+    public List<LegoSet> findByThemeId(Integer themeId) {
+        log.debug("Finding LEGO sets of theme {} in memory", themeId);
+        return DataFactory.legoSets.stream()
+                .filter(legoSet -> legoSet.getTheme() != null
+                        && legoSet.getTheme().getId().equals(themeId))
+                .toList();
     }
 }

@@ -3,6 +3,8 @@ package be.kdg.legoproject.repository;
 import be.kdg.legoproject.domain.LegoSet;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.Optional;
 
 // Data access layer contract for LEGO sets.
 // Today the data comes from memory (InMemoryLegoSetRepository).
@@ -15,4 +17,13 @@ public interface LegoSetRepository {
 
     // Stores a new LEGO set.
     void add(LegoSet legoSet);
+
+    // Returns the LEGO set with the given id, or an empty Optional.
+    Optional<LegoSet> findById(UUID id);
+
+    // Returns the sets that use the given LEGO piece (many-to-many).
+    List<LegoSet> findByLegoPieceId(Integer legoPieceId);
+
+    // Returns the sets of the given theme (one-to-many).
+    List<LegoSet> findByThemeId(Integer themeId);
 }

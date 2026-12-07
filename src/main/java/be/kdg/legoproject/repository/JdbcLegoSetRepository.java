@@ -8,11 +8,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // DATA ACCESS LAYER: reads and stores LEGO sets in the H2 database.
@@ -52,7 +54,10 @@ public class JdbcLegoSetRepository implements LegoSetRepository {
     }
 
     @Override
+    @Transactional
     public void add(LegoSet legoSet) {
+        // @Transactional: the set and all its links are saved together,
+        // or nothing is saved if one insert fails.
         // The id (UUID) is created in Java, so no KeyHolder is needed here.
         Integer themeId = legoSet.getTheme() == null
                 ? null
@@ -73,8 +78,51 @@ public class JdbcLegoSetRepository implements LegoSetRepository {
                 .param("imageUrl", legoSet.getImageUrl())
                 .param("themeId", themeId)
                 .update();
-        log.debug("Inserted LEGO set '{}'", legoSet.getName()
+        // Save one row in the cross table for every linked piece.
+        legoSet.getLegoPieces().forEach(legoPiece ->
+                jdbcClient.sql("""
+                                INSERT INTO lego_set_pieces (lego_set_id, lego_piece_id)
+                                VALUES (:legoSetId, :legoPieceId)
+                                """)
+                        .param("legoSetId", legoSet.getId())
+                        .param("legoPieceId", legoPiece.getId())
+                        .update());
+        log.debug(
+                "Inserted LEGO set '{}' with {} piece link(s)",
+                legoSet.getName(),
+                legoSet.getLegoPieces().size()
         );
+    }
+
+    @Override
+    public Optional<LegoSet> findById(UUID id) {
+        log.debug("Looking up LEGO set with id {} in the database", id);
+        return jdbcClient.sql(SELECT_SETS_WITH_THEME + "WHERE s.id = :id")
+                .param("id", id)
+                .query(this::mapRow)
+                .optional();
+    }
+
+    @Override
+    public List<LegoSet> findByLegoPieceId(Integer legoPieceId) {
+        log.debug("Finding LEGO sets with piece {} via the cross table", legoPieceId);
+        // JOIN through the cross table: sets that are linked to this piece.
+        return jdbcClient.sql(SELECT_SETS_WITH_THEME + """
+                        JOIN lego_set_pieces sp ON sp.lego_set_id = s.id
+                        WHERE sp.lego_piece_id = :legoPieceId
+                        """)
+                .param("legoPieceId", legoPieceId)
+                .query(this::mapRow)
+                .list();
+    }
+
+    @Override
+    public List<LegoSet> findByThemeId(Integer themeId) {
+        log.debug("Finding LEGO sets of theme {} in the database", themeId);
+        return jdbcClient.sql(SELECT_SETS_WITH_THEME + "WHERE s.theme_id = :themeId")
+                .param("themeId", themeId)
+                .query(this::mapRow)
+                .list();
     }
 
     // RowMapper: converts one joined row into a LegoSet with its Theme.
