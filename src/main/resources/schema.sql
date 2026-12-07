@@ -27,3 +27,12 @@ CREATE TABLE lego_pieces
     color    CHARACTER VARYING(50)  NOT NULL,
     material CHARACTER VARYING(20)  NOT NULL
 );
+
+CREATE TABLE lego_set_pieces
+(
+    lego_set_id   UUID    NOT NULL,
+    lego_piece_id INTEGER NOT NULL,
+    PRIMARY KEY (lego_set_id, lego_piece_id),
+    CONSTRAINT fk_lego_set_pieces_set   FOREIGN KEY (lego_set_id)   REFERENCES lego_sets (id),
+    CONSTRAINT fk_lego_set_pieces_piece FOREIGN KEY (lego_piece_id) REFERENCES lego_pieces (id)
+);
