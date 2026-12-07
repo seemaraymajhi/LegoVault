@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{themedetails.title}">LegoVault - Theme Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+    <script defer th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<header th:replace="~{fragments :: nav('themes')}"></header>
+
+<main class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-collection-fill text-danger me-2" aria-hidden="true"></i>
+        <span th:text="${theme.name}">Theme name</span>
+    </h1>
+
+    <dl class="row">
+        <dt class="col-sm-3" th:text="#{theme.ageRange}">Age range</dt>
+        <dd class="col-sm-9" th:text="${theme.ageRange}">9+</dd>
+
+        <dt class="col-sm-3" th:text="#{theme.description}">Description</dt>
+        <dd class="col-sm-9" th:text="${theme.description}">Description</dd>
+    </dl>
+
+    <h2 class="h5"
+        th:text="#{themedetails.sets}">LEGO sets in this theme</h2>
+
+    <p th:if="${#lists.isEmpty(theme.legoSets)}"
+       th:text="#{themedetails.noSets}">This theme has no LEGO sets.</p>
+
+    <section class="card shadow-sm rounded-4 overflow-hidden mb-3"
+             th:unless="${#lists.isEmpty(theme.legoSets)}">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-warning">
+            <tr>
+                <th th:text="#{legoset.name}">Name</th>
+                <th th:text="#{legoset.pieceCount}">Pieces</th>
+                <th th:text="#{legoset.price}">Price (EUR)</th>
+                <th th:text="#{legoset.releaseDate}">Release date</th>
+                <th th:text="#{legoset.difficulty}">Difficulty</th>
+                <th th:text="#{legoset.retired}">Retired</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="set : ${theme.legoSets}">
+                <td class="fw-semibold">
+                    <a class="link-dark"
+                       th:href="@{/legosets/{id}(id=${set.id})}"
+                       th:text="${set.name}">LEGO set</a>
+                </td>
+                <td th:text="${set.pieceCount}">0</td>
+                <td th:text="${#numbers.formatDecimal(set.price, 1, 2)}">0.00</td>
+                <td th:text="${set.releaseDate}">2020-01-01</td>
+                <td th:text="#{${'difficulty.' + set.difficulty}}">Easy</td>
+                <td th:text="${set.retired} ? #{common.yes} : #{common.no}">No</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p th:unless="${#lists.isEmpty(theme.legoSets)}"
+       th:text="#{legosets.count(${#lists.size(theme.legoSets)})}">2 LEGO sets</p>
+
+    <a class="btn btn-dark"
+       th:href="@{/themes}">
+        <i class="bi bi-arrow-left-circle-fill"
+           aria-hidden="true"></i>
+        <span th:text="#{common.back}">Back to overview</span>
+    </a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
