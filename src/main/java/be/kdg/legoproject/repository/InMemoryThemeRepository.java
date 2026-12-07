@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 // DATA ACCESS LAYER: in-memory implementation that reads the themes
 // filled by DataFactory.
@@ -24,5 +25,13 @@ public class InMemoryThemeRepository implements ThemeRepository {
                 DataFactory.themes.size()
         );
         return DataFactory.themes;
+    }
+
+    @Override
+    public Optional<Theme> findById(Integer id) {
+        log.debug("Looking up theme with id {} in memory", id);
+        return DataFactory.themes.stream()
+                .filter(theme -> theme.getId().equals(id))
+                .findFirst();
     }
 }
