@@ -91,10 +91,13 @@
 
             <ul class="list-group mb-4"
                 th:unless="${#lists.isEmpty(legoSet.legoPieces)}">
-                <li class="list-group-item"
-                    th:each="piece : ${legoSet.legoPieces}"
-                    th:text="${piece.name} + ' (' + ${piece.color} + ')'">
-                    Piece (Color)
+                <li class="list-group-item list-group-item-action"
+                    th:each="piece : ${legoSet.legoPieces}">
+                    <a class="stretched-link link-dark text-decoration-none"
+                       th:href="@{/legopieces/{id}(id=${piece.id})}"
+                       th:text="${piece.name} + ' (' + ${piece.color} + ')'">
+                        Piece (Color)
+                    </a>
                 </li>
             </ul>
 
