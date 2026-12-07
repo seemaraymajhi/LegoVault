@@ -75,6 +75,9 @@
                 <th th:text="#{legopiece.name}">Name</th>
                 <th th:text="#{legopiece.color}">Color</th>
                 <th th:text="#{legopiece.material}">Material</th>
+                <th class="text-end">
+                    <span class="visually-hidden" th:text="#{common.actions}">Actions</span>
+                </th>
             </tr>
             </thead>
 
@@ -82,7 +85,9 @@
             <tr th:each="piece : ${legoPieces}">
                 <td class="fw-semibold">
                     <i class="bi bi-puzzle-fill text-danger me-2" aria-hidden="true"></i>
-                    <span th:text="${piece.name}">Name</span>
+                    <a class="link-dark"
+                       th:href="@{/legopieces/{id}(id=${piece.id})}"
+                       th:text="${piece.name}">Name</a>
                 </td>
                 <td th:text="${piece.color}">Color</td>
                 <td th:switch="${piece.material.name()}">
@@ -95,6 +100,17 @@
                     <span th:case="*"
                           class="badge rounded-pill text-bg-secondary"
                           th:text="#{material.METAL}">Metal</span>
+                </td>
+                <td class="text-end">
+                    <form th:action="@{/legopieces/{id}/delete(id=${piece.id})}"
+                          method="post">
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger"
+                                th:title="#{common.delete}"
+                                th:aria-label="#{common.delete} + ' ' + ${piece.name}">
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                        </button>
+                    </form>
                 </td>
             </tr>
             </tbody>

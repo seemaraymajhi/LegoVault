@@ -130,7 +130,7 @@ public class LegoSetController {
         return "addlegoset";
     }
 
-    // POST /legosets/add - save the set, link the chosen piece, then redirect (PRG)
+    // POST /legosets/add - save the set, link the chosen pieces, then redirect (PRG)
     @PostMapping("/add")
     public String processAddLegoSet(
             @Valid @ModelAttribute("legoSetForm") LegoSetViewModel legoSetViewModel,
@@ -143,9 +143,9 @@ public class LegoSetController {
             return "addlegoset";
         }
         log.debug(
-                "POST /legosets/add called with name='{}', pieceName='{}'",
+                "POST /legosets/add called with name='{}', pieceIds={}",
                 legoSetViewModel.getName(),
-                legoSetViewModel.getPieceName()
+                legoSetViewModel.getPieceIds()
         );
 
         // Convert the form (user input) into a real domain object.
@@ -159,7 +159,7 @@ public class LegoSetController {
                 legoSetViewModel.getImageUrl()
         );
 
-        legoSetService.addLegoSet(legoSet, legoSetViewModel.getPieceName()
+        legoSetService.addLegoSet(legoSet, legoSetViewModel.getPieceIds()
         );
 
         log.info(
@@ -167,6 +167,15 @@ public class LegoSetController {
                 legoSetViewModel.getName()
         );
 
+        return "redirect:/legosets";
+    }
+
+    // POST /legosets/{id}/delete - delete the set, then redirect (PRG).
+    // POST, not GET: a link or a search engine must never delete data.
+    @PostMapping("/{id}/delete")
+    public String deleteLegoSet(@PathVariable UUID id) {
+        log.debug("POST /legosets/{}/delete called", id);
+        legoSetService.deleteLegoSet(id);
         return "redirect:/legosets";
     }
 }

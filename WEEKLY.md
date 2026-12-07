@@ -218,3 +218,67 @@ See [DATA.md](DATA.md) for the domain model and sample data.
 - Create the annotated `sprint3` tag on `main`.
 - Push the tag to GitLab.
 - Submit the tag as a comment on the assignment.
+
+## Week 7 - JDBC, H2 and Profiles
+
+### Database Setup
+
+- Add `spring-boot-starter-jdbc` and the H2 driver to Gradle.
+- Configure an H2 in-memory datasource (`jdbc:h2:mem:legodb`) in `application.properties`.
+- Add `spring-boot-h2console` (needed in Spring Boot 4) to look inside the database at `/h2-console`.
+
+### Schema and Data
+
+- Create the tables in `schema.sql`: `themes`, `lego_sets` (with foreign key `theme_id`) and `lego_pieces`.
+- Load the same 10 themes, 10 sets and 10 pieces in `data.sql`.
+- Give `Theme` and `LegoPiece` an `Integer id` as primary key.
+
+### JDBC Repositories
+
+- Add a repository for the third entity: `ThemeRepository`.
+- Implement `JdbcThemeRepository`, `JdbcLegoPieceRepository` and `JdbcLegoSetRepository` with `JdbcClient`.
+- Map each database row to a domain object with a private `mapRow` method (RowMapper).
+- Load each LEGO set together with its theme (`LEFT JOIN`).
+- Use a `KeyHolder` to get the generated id of a new LEGO piece.
+
+### Profiles
+
+- `collections` (default): the in-memory repositories and `DataFactory`.
+- `jdbc`: the JDBC repositories; `schema.sql` and `data.sql` only run in this profile.
+- Switch with `spring.profiles.active` or IntelliJ's Active profiles.
+
+## Week 8 - Relations and Delete
+
+### Relations in the Database
+
+- Add the cross table `lego_set_pieces` for the many-to-many LegoSet ↔ LegoPiece (composite primary key, 2 foreign keys).
+- Insert the same set-piece links as `DataFactory` in `data.sql` (0, 1 and many related records).
+
+### Repositories
+
+- Add `findById` to all repositories (in-memory and JDBC).
+- Find the pieces of a set and the sets of a piece through the cross table (`JOIN lego_set_pieces`).
+- Find the sets of a theme (`findByThemeId`).
+- Save the set-piece links when a set is added (`@Transactional`).
+- The services connect an entity with its related entities.
+
+### Details Pages
+
+- LEGO set details: its theme and its pieces, all clickable.
+- LEGO piece details: the sets it is used in, clickable.
+- Themes list and theme details with a table of its LEGO sets (the third entity), clickable.
+- Add a LEGO set with one or more pieces (checkboxes).
+
+### Delete
+
+- Delete a LEGO piece with the delete icon at the end of each table row.
+- Delete a LEGO set on its details page.
+- Delete with a POST request; the cross-table links are deleted first, in one transaction.
+
+### Sprint 4 Submission
+
+- Complete the Week 7 and Week 8 requirements.
+- Merge `dev` into `main` for the Sprint 4 release.
+- Create the annotated `sprint4` tag on `main`.
+- Push the tag to GitLab.
+- Submit the tag as a comment on the assignment.

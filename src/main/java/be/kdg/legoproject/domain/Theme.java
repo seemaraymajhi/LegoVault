@@ -12,10 +12,10 @@ public class Theme {
     private static final Logger log =
             LoggerFactory.getLogger(Theme.class);
 
+    private Integer id;
     private final String name;
     private final String ageRange;
     private final String description;
-
 
 
     private final List<LegoSet> legoSets = new ArrayList<>();
@@ -24,6 +24,14 @@ public class Theme {
         this.name = name;
         this.ageRange = ageRange;
         this.description = description;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -52,6 +60,18 @@ public class Theme {
                     legoSet.getName()
             );
             legoSet.setTheme(this);
+        }
+    }
+
+    public void removeLegoSet(LegoSet legoSet) {
+        // The set no longer belongs to this theme.
+        if (legoSets.remove(legoSet)) {
+            log.debug(
+                    "Theme '{}' no longer has set '{}'",
+                    name,
+                    legoSet.getName()
+            );
+            legoSet.setTheme(null);
         }
     }
 

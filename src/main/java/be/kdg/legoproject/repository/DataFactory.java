@@ -1,18 +1,20 @@
 package be.kdg.legoproject.repository;
 
 import be.kdg.legoproject.domain.*;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.annotation.PostConstruct;
-import org.springframework.stereotype.Component;
+import java.util.stream.IntStream;
 
 // DATA ACCESS LAYER: creates and links the sample data once at startup.
 @Component
+@Profile("collections")
 public class DataFactory {
 
     private static final Logger log =
@@ -260,6 +262,14 @@ public class DataFactory {
                 harryPotter,
                 ideas
         ));
+
+        // 7. Give themes and pieces an id (1, 2, 3, ...), like a database would.
+        IntStream.range(0, themes.size())
+                .forEach(i -> themes.get(i).setId(i + 1)
+                );
+        IntStream.range(0, legoPieces.size())
+                .forEach(i -> legoPieces.get(i).setId(i + 1)
+                );
 
         log.debug(
                 "Seeded {} themes, {} LEGO sets and {} LEGO pieces",

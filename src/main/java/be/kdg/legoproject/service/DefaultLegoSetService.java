@@ -56,39 +56,41 @@ public class DefaultLegoSetService implements LegoSetService {
     public Optional<LegoSet> getLegoSetById(UUID id) {
         log.debug("Looking up LEGO set with id {}", id);
 
-        // Stream through all sets and return the first one with this id.
-        return legoSetRepository.getAll()
-                .stream()
-                .filter(legoSet -> legoSet.getId().equals(id))
-                .findFirst();
+        Optional<LegoSet> legoSet = legoSetRepository.findById(id);
+        // Load the related pieces (from the cross table in the jdbc profile).
+        // addLegoPiece uses contains(), so pieces already linked in memory
+        // are not added twice.
+        legoSet.ifPresent(set -> legoPieceRepository.findByLegoSetId(set.getId())
+                .forEach(set::addLegoPiece));
+        return legoSet;
     }
 
     @Override
     public void addLegoSet(
             LegoSet legoSet,
-            String pieceName
+            List<Integer> pieceIds
     ) {
-        // 1. Find the chosen piece; fail clearly if it doesn't exist.
-        LegoPiece selectedPiece = legoPieceRepository.getAll()
-                .stream()
-                .filter(piece ->
-                        piece.getName().equals(pieceName)
-                )
-                .findFirst()
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Unknown LEGO piece: " + pieceName
-                        )
-                );
+        // 1. Find every chosen piece; fail clearly if an id doesn't exist.
+        List<LegoPiece> selectedPieces = pieceIds.stream()
+                .map(id -> legoPieceRepository.findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Unknown LEGO piece id: " + id)))
+                .toList();
 
-        log.debug("Adding LEGO set '{}' with related piece '{}'",
+        log.debug("Adding LEGO set '{}' with {} related piece(s)",
                 legoSet.getName(),
-                selectedPiece.getName());
+                selectedPieces.size());
 
-        // 2. Link set and piece (also updates the piece's list of sets).
-        legoSet.addLegoPiece(selectedPiece);
+        // 2. Link set and pieces (also updates each piece's list of sets).
+        selectedPieces.forEach(legoSet::addLegoPiece);
 
-        // 3. Save the new set.
+        // 3. Save the new set (the jdbc version also saves the links).
         legoSetRepository.add(legoSet);
+    }
+
+    @Override
+    public void deleteLegoSet(UUID id) {
+        log.info("Deleting LEGO set with id {}", id);
+        legoSetRepository.delete(id);
     }
 }

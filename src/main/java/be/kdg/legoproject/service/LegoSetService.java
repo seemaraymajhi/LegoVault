@@ -24,9 +24,12 @@ public interface LegoSetService {
     Optional<LegoSet> getLegoSetById(UUID id);
 
     // Stores a new LEGO set and connects
-    // it to the selected LEGO piece.
+    // it to all selected LEGO pieces (by id).
     void addLegoSet(
             LegoSet legoSet,
-            String pieceName
+            List<Integer> pieceIds
     );
+
+    // Deletes the LEGO set with the given id (and its links to pieces).
+    void deleteLegoSet(UUID id);
 }

@@ -27,7 +27,15 @@ public class LegoSet {
 
     public LegoSet(String name, int pieceCount, double price, LocalDate releaseDate,
                    Difficulty difficulty, boolean retired, String imageUrl) {
-        this.id = UUID.randomUUID();
+        // New set: generate a fresh id.
+        this(UUID.randomUUID(), name, pieceCount, price, releaseDate,
+                difficulty, retired, imageUrl);
+    }
+
+    public LegoSet(UUID id, String name, int pieceCount, double price, LocalDate releaseDate,
+                   Difficulty difficulty, boolean retired, String imageUrl) {
+        // Existing set (e.g. loaded from the database): keep its id.
+        this.id = id;
         this.name = name;
         this.pieceCount = pieceCount;
         this.price = price;
@@ -93,6 +101,19 @@ public class LegoSet {
                     legoPiece.getName()
             );
             legoPiece.addLegoSet(this);
+        }
+    }
+
+    public void removeLegoPiece(LegoPiece legoPiece) {
+        // Remove both sides of the many-to-many link. remove() returns false
+        // the second time, which stops the two methods calling each other.
+        if (legoPieces.remove(legoPiece)) {
+            log.debug(
+                    "LEGO set '{}' no longer contains piece '{}'",
+                    name,
+                    legoPiece.getName()
+            );
+            legoPiece.removeLegoSet(this);
         }
     }
 

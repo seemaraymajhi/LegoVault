@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{themes.title}">LegoVault - Themes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+    <script defer th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<header th:replace="~{fragments :: nav('themes')}"></header>
+
+<main class="container mt-4">
+    <h1 th:text="#{themes.heading}">Themes</h1>
+
+    <p th:if="${#lists.isEmpty(themes)}"
+       th:text="#{themes.none}">No themes found.</p>
+
+    <section class="card shadow-sm rounded-4 overflow-hidden mb-3"
+             th:unless="${#lists.isEmpty(themes)}">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-warning">
+            <tr>
+                <th th:text="#{theme.name}">Name</th>
+                <th th:text="#{theme.ageRange}">Age range</th>
+                <th th:text="#{theme.description}">Description</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="theme : ${themes}">
+                <td class="fw-semibold">
+                    <i class="bi bi-collection-fill text-danger me-2" aria-hidden="true"></i>
+                    <a class="link-dark"
+                       th:href="@{/themes/{id}(id=${theme.id})}"
+                       th:text="${theme.name}">Name</a>
+                </td>
+                <td>
+                    <span class="badge rounded-pill text-bg-light border"
+                          th:text="${theme.ageRange}">9+</span>
+                </td>
+                <td th:text="${theme.description}">Description</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p th:unless="${#lists.isEmpty(themes)}"
+       th:text="#{themes.count(${#lists.size(themes)})}">10 themes</p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

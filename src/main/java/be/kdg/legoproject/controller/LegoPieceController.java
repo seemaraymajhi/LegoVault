@@ -13,6 +13,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
 @Controller
 @RequestMapping("/legopieces")
 public class LegoPieceController {
@@ -56,6 +58,22 @@ public class LegoPieceController {
                 name, material);
         sessionHistory.addVisit("/legopieces/search");
         return renderLegoPieces(name, material, model);
+    }
+
+    // GET /legopieces/{id} - show one LEGO piece and the sets it is used in.
+    @GetMapping("/{id}")
+    public String showLegoPieceDetails(@PathVariable Integer id, Model model) {
+        log.debug("GET /legopieces/{} called", id);
+        sessionHistory.addVisit("/legopieces/" + id);
+
+        Optional<LegoPiece> legoPiece = legoPieceService.getLegoPieceById(id);
+        if (legoPiece.isEmpty()) {
+            log.warn("LEGO piece with id {} not found; redirecting to /legopieces", id);
+            return "redirect:/legopieces";
+        }
+
+        model.addAttribute("legoPiece", legoPiece.get());
+        return "legopiecedetails";
     }
 
     // GET /legopieces/add - show an empty form.
@@ -109,5 +127,14 @@ public class LegoPieceController {
         model.addAttribute("material", material);
 
         return "legopieces";
+    }
+
+    // POST /legopieces/{id}/delete - delete the piece, then redirect (PRG).
+    // POST, not GET: a link or a search engine must never delete data.
+    @PostMapping("/{id}/delete")
+    public String deleteLegoPiece(@PathVariable Integer id) {
+        log.debug("POST /legopieces/{}/delete called", id);
+        legoPieceService.deleteLegoPiece(id);
+        return "redirect:/legopieces";
     }
 }
