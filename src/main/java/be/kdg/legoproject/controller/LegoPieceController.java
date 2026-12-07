@@ -128,4 +128,13 @@ public class LegoPieceController {
 
         return "legopieces";
     }
+
+    // POST /legopieces/{id}/delete - delete the piece, then redirect (PRG).
+    // POST, not GET: a link or a search engine must never delete data.
+    @PostMapping("/{id}/delete")
+    public String deleteLegoPiece(@PathVariable Integer id) {
+        log.debug("POST /legopieces/{}/delete called", id);
+        legoPieceService.deleteLegoPiece(id);
+        return "redirect:/legopieces";
+    }
 }

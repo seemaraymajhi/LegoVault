@@ -26,4 +26,7 @@ public interface LegoPieceService {
     // Returns the LEGO piece with the given id together with the sets
     // it is used in, or an empty Optional.
     Optional<LegoPiece> getLegoPieceById(Integer id);
+
+    // Deletes the LEGO piece with the given id (and its links to sets).
+    void deleteLegoPiece(Integer id);
 }

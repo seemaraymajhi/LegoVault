@@ -63,6 +63,18 @@ public class Theme {
         }
     }
 
+    public void removeLegoSet(LegoSet legoSet) {
+        // The set no longer belongs to this theme.
+        if (legoSets.remove(legoSet)) {
+            log.debug(
+                    "Theme '{}' no longer has set '{}'",
+                    name,
+                    legoSet.getName()
+            );
+            legoSet.setTheme(null);
+        }
+    }
+
     @Override
     public String toString() {
         return name + " (" + ageRange + ") - " + description;

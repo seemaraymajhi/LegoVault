@@ -61,4 +61,14 @@ public class InMemoryLegoPieceRepository implements LegoPieceRepository {
                         .anyMatch(legoSet -> legoSet.getId().equals(legoSetId)))
                 .toList();
     }
+
+    @Override
+    public void delete(Integer id) {
+        findById(id).ifPresent(legoPiece -> {
+            log.debug("Deleting LEGO piece '{}' from memory", legoPiece.getName());
+            // First remove the links (copy the list: we change it while looping).
+            List.copyOf(legoPiece.getLegoSets()).forEach(legoPiece::removeLegoSet);
+            DataFactory.legoPieces.remove(legoPiece);
+        });
+    }
 }

@@ -21,4 +21,7 @@ public interface LegoPieceRepository {
 
     // Returns the pieces used in the given LEGO set (many-to-many).
     List<LegoPiece> findByLegoSetId(UUID legoSetId);
+
+    // Deletes the LEGO piece with the given id and all its links to sets.
+    void delete(Integer id);
 }

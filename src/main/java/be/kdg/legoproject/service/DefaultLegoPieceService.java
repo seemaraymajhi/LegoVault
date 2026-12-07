@@ -88,4 +88,10 @@ public class DefaultLegoPieceService implements LegoPieceService {
                 .forEach(piece::addLegoSet));
         return legoPiece;
     }
+
+    @Override
+    public void deleteLegoPiece(Integer id) {
+        log.info("Deleting LEGO piece with id {}", id);
+        legoPieceRepository.delete(id);
+    }
 }

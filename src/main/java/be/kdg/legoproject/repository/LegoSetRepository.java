@@ -26,4 +26,7 @@ public interface LegoSetRepository {
 
     // Returns the sets of the given theme (one-to-many).
     List<LegoSet> findByThemeId(Integer themeId);
+
+    // Deletes the LEGO set with the given id and all its links to pieces.
+    void delete(UUID id);
 }

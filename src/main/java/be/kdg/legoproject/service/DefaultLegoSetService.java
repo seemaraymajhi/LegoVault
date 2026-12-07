@@ -87,4 +87,10 @@ public class DefaultLegoSetService implements LegoSetService {
         // 3. Save the new set (the jdbc version also saves the links).
         legoSetRepository.add(legoSet);
     }
+
+    @Override
+    public void deleteLegoSet(UUID id) {
+        log.info("Deleting LEGO set with id {}", id);
+        legoSetRepository.delete(id);
+    }
 }

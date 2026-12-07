@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -91,5 +92,20 @@ public class JdbcLegoPieceRepository implements LegoPieceRepository {
                 .param("legoSetId", legoSetId)
                 .query(this::mapRow)
                 .list();
+    }
+
+    @Override
+    @Transactional
+    public void delete(Integer id) {
+        // @Transactional: both deletes succeed together, or nothing is deleted.
+        // 1. Delete the links first, otherwise the foreign key blocks the delete.
+        int links = jdbcClient.sql("DELETE FROM lego_set_pieces WHERE lego_piece_id = :id")
+                .param("id", id)
+                .update();
+        // 2. Delete the piece itself.
+        jdbcClient.sql("DELETE FROM lego_pieces WHERE id = :id")
+                .param("id", id)
+                .update();
+        log.debug("Deleted LEGO piece {} and {} link(s)", id, links);
     }
 }
