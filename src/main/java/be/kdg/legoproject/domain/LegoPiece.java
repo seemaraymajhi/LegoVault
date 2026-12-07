@@ -2,6 +2,7 @@ package be.kdg.legoproject.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,6 +12,7 @@ public class LegoPiece {
     private static final Logger log =
             LoggerFactory.getLogger(LegoPiece.class);
 
+    private Integer id;
     private final String name;
     private final String color;
     private final Material material;
@@ -20,6 +22,14 @@ public class LegoPiece {
         this.name = name;
         this.color = color;
         this.material = material;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
