@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 // DATA ACCESS LAYER: reads themes from the H2 database with JdbcClient.
 @Repository
@@ -42,5 +43,14 @@ public class JdbcThemeRepository implements ThemeRepository {
         );
         theme.setId(rs.getInt("id"));
         return theme;
+    }
+
+    @Override
+    public Optional<Theme> findById(Integer id) {
+        log.debug("Looking up theme with id {} in the database", id);
+        return jdbcClient.sql("SELECT * FROM themes WHERE id = :id")
+                .param("id", id)
+                .query(this::mapRow)
+                .optional();
     }
 }
