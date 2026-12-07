@@ -31,6 +31,12 @@ public class InMemoryLegoPieceRepository implements LegoPieceRepository {
                 "Adding LEGO piece '{}' to memory",
                 legoPiece.getName()
         );
+        // Next id = highest existing id + 1 (like auto-increment in a database).
+        int nextId = DataFactory.legoPieces.stream()
+                .mapToInt(LegoPiece::getId)
+                .max()
+                .orElse(0) + 1;
+        legoPiece.setId(nextId);
         DataFactory.legoPieces.add(legoPiece);
     }
 }
