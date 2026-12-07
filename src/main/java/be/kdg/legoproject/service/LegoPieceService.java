@@ -3,6 +3,7 @@ package be.kdg.legoproject.service;
 import be.kdg.legoproject.domain.LegoPiece;
 
 import java.util.List;
+import java.util.Optional;
 
 // Business layer contract for LEGO pieces.
 // The Presenter depends on this interface;
@@ -21,4 +22,8 @@ public interface LegoPieceService {
     // Example: addLegoPiece(new LegoPiece
     // ("1x1 Round Plate", "Yellow", Material.PLASTIC))
     void addLegoPiece(LegoPiece legoPiece);
+
+    // Returns the LEGO piece with the given id together with the sets
+    // it is used in, or an empty Optional.
+    Optional<LegoPiece> getLegoPieceById(Integer id);
 }

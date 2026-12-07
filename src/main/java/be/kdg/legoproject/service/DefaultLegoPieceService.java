@@ -2,11 +2,13 @@ package be.kdg.legoproject.service;
 
 import be.kdg.legoproject.domain.LegoPiece;
 import be.kdg.legoproject.repository.LegoPieceRepository;
+import be.kdg.legoproject.repository.LegoSetRepository;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Optional;
 
 // BUSINESS LAYER: applies LEGO piece filtering and business rules,
 // using the repository to retrieve the data.
@@ -18,10 +20,15 @@ public class DefaultLegoPieceService implements LegoPieceService {
             LoggerFactory.getLogger(DefaultLegoPieceService.class);
 
     private final LegoPieceRepository legoPieceRepository;
+    private final LegoSetRepository legoSetRepository;
 
-    public DefaultLegoPieceService(LegoPieceRepository legoPieceRepository) {
-        // Spring injects the repository implementation marked with @Repository.
+    public DefaultLegoPieceService(
+            LegoPieceRepository legoPieceRepository,
+            LegoSetRepository legoSetRepository
+    ) {
+        // Spring injects the repository implementations marked with @Repository.
         this.legoPieceRepository = legoPieceRepository;
+        this.legoSetRepository = legoSetRepository;
     }
 
     @Override
@@ -69,5 +76,16 @@ public class DefaultLegoPieceService implements LegoPieceService {
         );
 
         legoPieceRepository.add(legoPiece);
+    }
+
+    @Override
+    public Optional<LegoPiece> getLegoPieceById(Integer id) {
+        log.debug("Looking up LEGO piece with id {}", id);
+        Optional<LegoPiece> legoPiece = legoPieceRepository.findById(id);
+        // Load the sets this piece is used in (from the cross table in the
+        // jdbc profile). addLegoSet uses contains(), so no duplicates.
+        legoPiece.ifPresent(piece -> legoSetRepository.findByLegoPieceId(piece.getId())
+                .forEach(piece::addLegoSet));
+        return legoPiece;
     }
 }
