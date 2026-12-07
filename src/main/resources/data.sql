@@ -33,3 +33,23 @@ VALUES ('2x4 Brick', 'Red', 'PLASTIC'),
        ('Wheel Rim', 'Silver', 'PLASTIC'),
        ('Small Chain', 'Dark Grey', 'METAL'),
        ('Rubber Band', 'Black', 'RUBBER');
+
+INSERT INTO lego_set_pieces (lego_set_id, lego_piece_id)
+VALUES ((SELECT id FROM lego_sets WHERE name = 'Millennium Falcon'), 2),
+       ((SELECT id FROM lego_sets WHERE name = 'Millennium Falcon'), 3),
+       ((SELECT id FROM lego_sets WHERE name = 'Luke Skywalker''s X-Wing Fighter'), 2),
+       ((SELECT id FROM lego_sets WHERE name = 'Luke Skywalker''s X-Wing Fighter'), 5),
+       ((SELECT id FROM lego_sets WHERE name = 'Luke Skywalker''s X-Wing Fighter'), 3),
+       ((SELECT id FROM lego_sets WHERE name = 'Police Station'), 1),
+       ((SELECT id FROM lego_sets WHERE name = 'Police Station'), 4),
+       ((SELECT id FROM lego_sets WHERE name = 'Fire Station'), 1),
+       ((SELECT id FROM lego_sets WHERE name = 'Fire Station'), 4),
+       ((SELECT id FROM lego_sets WHERE name = 'Bugatti Chiron'), 3),
+       ((SELECT id FROM lego_sets WHERE name = 'Bugatti Chiron'), 4),
+       ((SELECT id FROM lego_sets WHERE name = 'Ferrari 812 Competizione'), 6),
+       ((SELECT id FROM lego_sets WHERE name = 'Eiffel Tower'), 9),
+       ((SELECT id FROM lego_sets WHERE name = 'Hogwarts Castle'), 1),
+       ((SELECT id FROM lego_sets WHERE name = 'Hogwarts Castle'), 5),
+       ((SELECT id FROM lego_sets WHERE name = 'Ninja Dojo Temple'), 7),
+       ((SELECT id FROM lego_sets WHERE name = 'Ninja Dojo Temple'), 9),
+       ((SELECT id FROM lego_sets WHERE name = 'Ninja Dojo Temple'), 10);
