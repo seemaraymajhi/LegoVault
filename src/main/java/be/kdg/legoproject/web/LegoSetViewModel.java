@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 // Holds what the user typed in the "Add LEGO Set" form.
 // Spring creates it with the empty constructor and fills it using the setters.
@@ -42,9 +44,10 @@ public class LegoSetViewModel {
     @Pattern(regexp = "https?://.+", message = "{legoset.imageUrl.pattern}")
     private String imageUrl;
 
-    // The name of the chosen LEGO piece (for the many-to-many link).
-    @NotBlank(message = "{legoset.pieceName.notBlank}")
-    private String pieceName;
+    // The ids of the chosen LEGO pieces (for the many-to-many links).
+    // One checkbox per piece; every ticked checkbox adds its id to this list.
+    @NotEmpty(message = "{legoset.pieceIds.notEmpty}")
+    private List<Integer> pieceIds = new ArrayList<>();
 
     public LegoSetViewModel() {
         log.debug("Created a LegoSetViewModel backing object");
@@ -106,11 +109,11 @@ public class LegoSetViewModel {
         this.imageUrl = imageUrl;
     }
 
-    public String getPieceName() {
-        return pieceName;
+    public List<Integer> getPieceIds() {
+        return pieceIds;
     }
 
-    public void setPieceName(String pieceName) {
-        this.pieceName = pieceName;
+    public void setPieceIds(List<Integer> pieceIds) {
+        this.pieceIds = pieceIds;
     }
 }
