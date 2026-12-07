@@ -29,4 +29,7 @@ public interface LegoSetService {
             LegoSet legoSet,
             List<Integer> pieceIds
     );
+
+    // Deletes the LEGO set with the given id (and its links to pieces).
+    void deleteLegoSet(UUID id);
 }
