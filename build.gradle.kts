@@ -22,6 +22,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     runtimeOnly("com.h2database:h2")
+    implementation("org.springframework.boot:spring-boot-h2console")
 }
 
 tasks.withType<Test> {
