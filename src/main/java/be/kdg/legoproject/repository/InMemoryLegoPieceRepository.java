@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.Optional;
 
 // DATA ACCESS LAYER: in-memory implementation that reads the lists
 // filled by DataFactory.
@@ -40,5 +42,23 @@ public class InMemoryLegoPieceRepository implements LegoPieceRepository {
                 .orElse(0) + 1;
         legoPiece.setId(nextId);
         DataFactory.legoPieces.add(legoPiece);
+    }
+
+    @Override
+    public Optional<LegoPiece> findById(Integer id) {
+        log.debug("Looking up LEGO piece with id {} in memory", id);
+        return DataFactory.legoPieces.stream()
+                .filter(legoPiece -> legoPiece.getId().equals(id))
+                .findFirst();
+    }
+
+    @Override
+    public List<LegoPiece> findByLegoSetId(UUID legoSetId) {
+        log.debug("Finding LEGO pieces of set {} in memory", legoSetId);
+        // Keep the pieces that are used in a set with this id.
+        return DataFactory.legoPieces.stream()
+                .filter(legoPiece -> legoPiece.getLegoSets().stream()
+                        .anyMatch(legoSet -> legoSet.getId().equals(legoSetId)))
+                .toList();
     }
 }
