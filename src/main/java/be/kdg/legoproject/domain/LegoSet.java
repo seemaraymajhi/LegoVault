@@ -1,5 +1,6 @@
 package be.kdg.legoproject.domain;
 
+import jakarta.persistence.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,21 +10,49 @@ import java.util.List;
 import java.util.UUID;
 
 // DOMAIN: plain data class with no Spring or console code.
+// JPA entity (week 9): Hibernate maps it to the table "lego_sets".
+@Entity
+@Table(name = "lego_sets")
 public class LegoSet {
 
     private static final Logger log =
             LoggerFactory.getLogger(LegoSet.class);
 
-    private final UUID id;
-    private final String name;
-    private final int pieceCount;
-    private final double price;
-    private final LocalDate releaseDate;
-    private final Difficulty difficulty;
-    private final boolean retired;
-    private final String imageUrl;
+    // No @GeneratedValue: the UUID is created in Java (see the constructor).
+    @Id
+    private UUID id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    private int pieceCount;
+    private double price;
+    private LocalDate releaseDate;
+
+    // STRING stores 'EXPERT' instead of the position number 3.
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Difficulty difficulty;
+
+    private boolean retired;
+    private String imageUrl;
+
+    // Owning side of the one-to-many with Theme: lego_sets has the FK theme_id.
+    @ManyToOne
+    @JoinColumn(name = "theme_id")
     private Theme theme;
-    private final List<LegoPiece> legoPieces = new ArrayList<>();
+
+    // Owning side of the many-to-many with LegoPiece: the cross table.
+    // No cascade REMOVE: deleting a set must not delete its pieces.
+    @ManyToMany
+    @JoinTable(name = "lego_set_pieces",
+            joinColumns = @JoinColumn(name = "lego_set_id"),
+            inverseJoinColumns = @JoinColumn(name = "lego_piece_id"))
+    private List<LegoPiece> legoPieces = new ArrayList<>();
+
+    // Needed by JPA: it creates an empty object first and then fills the fields.
+    protected LegoSet() {
+    }
 
     public LegoSet(String name, int pieceCount, double price, LocalDate releaseDate,
                    Difficulty difficulty, boolean retired, String imageUrl) {
