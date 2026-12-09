@@ -1,5 +1,6 @@
 package be.kdg.legoproject.domain;
 
+import jakarta.persistence.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -7,18 +8,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 // DOMAIN: plain data class with no Spring or console code.
+// JPA entity (week 9): Hibernate maps it to the table "themes".
+@Entity
+@Table(name = "themes")
 public class Theme {
 
     private static final Logger log =
             LoggerFactory.getLogger(Theme.class);
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private final String name;
-    private final String ageRange;
-    private final String description;
 
+    @Column(nullable = false, length = 100)
+    private String name;
 
-    private final List<LegoSet> legoSets = new ArrayList<>();
+    @Column(nullable = false, length = 10)
+    private String ageRange;
+
+    private String description;
+
+    // Inverse side of LegoSet.theme (one-to-many).
+    @OneToMany(mappedBy = "theme")
+    private List<LegoSet> legoSets = new ArrayList<>();
+
+    // Needed by JPA: it creates an empty object first and then fills the fields.
+    protected Theme() {
+    }
 
     public Theme(String name, String ageRange, String description) {
         this.name = name;

@@ -3,20 +3,41 @@ package be.kdg.legoproject.domain;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 // DOMAIN: plain data class with no Spring or console code.
+// JPA entity (week 9): Hibernate maps it to the table "lego_pieces".
+@Entity
+@Table(name = "lego_pieces")
 public class LegoPiece {
 
     private static final Logger log =
             LoggerFactory.getLogger(LegoPiece.class);
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private final String name;
-    private final String color;
-    private final Material material;
-    private final List<LegoSet> legoSets = new ArrayList<>();
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, length = 50)
+    private String color;
+
+    // STRING stores 'PLASTIC' instead of the position number 0.
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Material material;
+
+    // Inverse side of LegoSet.legoPieces (many-to-many).
+    @ManyToMany(mappedBy = "legoPieces")
+    private List<LegoSet> legoSets = new ArrayList<>();
+
+    // Needed by JPA: it creates an empty object first and then fills the fields.
+    protected LegoPiece() {
+    }
 
     public LegoPiece(String name, String color, Material material) {
         this.name = name;
